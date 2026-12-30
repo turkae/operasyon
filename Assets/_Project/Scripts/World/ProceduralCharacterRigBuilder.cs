@@ -46,6 +46,9 @@ namespace Joak.World
                 return external;
             }
 
+            CharacterRig detailed = BuildDetailed(look, parent, faceMask);
+            if (detailed != null) return detailed;
+
             var root = new GameObject("Rig_" + look);
             var rig = root.AddComponent<CharacterRig>();
             var body = new GameObject("Body").transform;
@@ -81,9 +84,15 @@ namespace Joak.World
             skin.rootBone = bones[Hips];
             skin.localBounds = new Bounds(Vector3.zero, new Vector3(2.4f, 2.4f, 2.4f));
 
+            Bind(rig, body, bones);
+            root.transform.SetParent(parent, false);
+            return rig;
+        }
+
+        private static void Bind(CharacterRig rig, Transform body, Transform[] bones)
+        {
             var mount = new GameObject("WeaponMount").transform;
             mount.SetParent(bones[Chest], false);
-
             rig.body = body;
             rig.hips = bones[Hips]; rig.spine = bones[Spine]; rig.chest = bones[Chest]; rig.head = bones[Head];
             rig.upperArmL = bones[UpperArmL]; rig.forearmL = bones[ForearmL]; rig.handL = bones[HandL];
@@ -91,7 +100,56 @@ namespace Joak.World
             rig.thighL = bones[ThighL]; rig.shinL = bones[ShinL]; rig.footL = bones[FootL];
             rig.thighR = bones[ThighR]; rig.shinR = bones[ShinR]; rig.footR = bones[FootR];
             rig.weaponMount = mount;
+        }
 
+        /// <summary>Taranmış insan oranlarında, dokulu ve ağırlıklı karakter; model yoksa null.</summary>
+        private static CharacterRig BuildDetailed(CharacterLook look, Transform parent, bool faceMask)
+        {
+            string name = look == CharacterLook.Hostile ? "Hostile" + "ABC"[Random.Range(0, 3)]
+                : look == CharacterLook.PatrolSoldier ? "Patrol"
+                : look == CharacterLook.Commander && !faceMask ? "Commander" : "Operator";
+            ArtModel model = ArtLibrary.Model(name);
+            if (model == null || model.Bones == null || model.Bones.Length != BoneCount) return null;
+
+            var root = new GameObject("Rig_" + name);
+            var rig = root.AddComponent<CharacterRig>();
+            var body = new GameObject("Body").transform;
+            body.SetParent(root.transform, false);
+            var bones = new Transform[BoneCount];
+            for (int i = 0; i < BoneCount; i++)
+            {
+                ArtModel.Bone bone = model.Bones[i];
+                bones[i] = new GameObject(bone.name).transform;
+                bones[i].SetParent(bone.parent < 0 ? body : bones[bone.parent], false);
+                bones[i].localPosition = new Vector3(bone.local[0], bone.local[1], bone.local[2]);
+            }
+
+            var levels = new List<LOD>();
+            float[] cuts = { 0.13f, 0.008f };
+            for (int i = 0; i < cuts.Length; i++)
+            {
+                ArtModel level = i == 0 ? model : ArtLibrary.Model(name + "_lod1");
+                if (level == null) continue;
+                var skin = new GameObject(i == 0 ? "Skin" : "Skin_lod1").AddComponent<SkinnedMeshRenderer>();
+                skin.transform.SetParent(root.transform, false);
+                skin.sharedMesh = level.Mesh;
+                skin.sharedMaterials = level.Materials;
+                skin.bones = bones;
+                skin.rootBone = bones[Hips];
+                skin.localBounds = new Bounds(Vector3.zero, new Vector3(2.4f, 2.4f, 2.4f));
+                levels.Add(new LOD(cuts[i], new Renderer[] { skin }));
+            }
+
+            var group = root.AddComponent<LODGroup>();
+            group.SetLODs(levels.ToArray());
+            group.size = 1.9f;
+            group.localReferencePoint = new Vector3(0f, 0.95f, 0f);
+
+            Bind(rig, body, bones);
+            float leg = -(bones[ShinL].localPosition.y + bones[FootL].localPosition.y);
+            rig.hipHeight = bones[Hips].localPosition.y;
+            rig.legSide = Mathf.Abs(bones[ThighR].localPosition.x);
+            rig.ankleHeight = rig.hipHeight + bones[ThighL].localPosition.y - leg;
             root.transform.SetParent(parent, false);
             return rig;
         }

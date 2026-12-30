@@ -54,7 +54,6 @@ namespace Joak.Core
         public UniversalRenderPipelineAsset mediumPipeline;
         public UniversalRenderPipelineAsset highPipeline;
         public VolumeProfile volumeProfile;
-        public Material terrainMaterial;
         public Material glassHudMaterial;
         public Material bulletDecalMaterial;
         public Material rotorBlurMaterial;
@@ -62,6 +61,9 @@ namespace Joak.Core
         public Material flashMaterial;
         [Tooltip("Prosedürel karakter ve silahların temel URP Lit malzemesi.")]
         public Material surfaceMaterial;
+
+        [Header("Modeller")]
+        public ArtLibrary art;
 
         [Header("Diyalog")]
         public DialogueLibrary dialogue;

@@ -114,6 +114,10 @@ namespace Joak.Core
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = Settings.quality == QualityTier.Low ? 30 : 60;
             AudioListener.volume = Settings.masterVolume;
+            QualitySettings.skinWeights = SkinWeights.FourBones;
+            QualitySettings.lodBias = Settings.quality == QualityTier.Low ? 0.65f :
+                Settings.quality == QualityTier.Medium ? 0.9f : 1.15f;
+            QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
 
             if (bindings == null) return;
 

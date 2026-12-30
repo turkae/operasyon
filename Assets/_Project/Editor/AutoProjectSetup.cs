@@ -64,7 +64,7 @@ namespace Joak.EditorTools
             Debug.Log($"[JOAK] Kurulum tamamlandı. Sahne: {ScenePath}");
         }
 
-        private static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             string parent = Path.GetDirectoryName(path).Replace('\\', '/');
@@ -217,7 +217,7 @@ namespace Joak.EditorTools
             bindings.mediumPipeline = medium;
             bindings.highPipeline = high;
             bindings.volumeProfile = GetOrCreateVolumeProfile();
-            bindings.terrainMaterial = GetOrCreateMaterial("Terrain", "JOAK/TacticalFogTerrain");
+            bindings.art = ArtSetup.Build(DataDir + "/ArtLibrary.asset");
             bindings.glassHudMaterial = GetOrCreateMaterial("GlassHUD", "JOAK/UI/GlassHUD");
             bindings.bulletDecalMaterial = GetOrCreateMaterial("BulletDecal", "JOAK/BulletDecal");
             bindings.rotorBlurMaterial = GetOrCreateMaterial("RotorBlur", "JOAK/RotorBlur");
@@ -325,7 +325,7 @@ namespace Joak.EditorTools
             if (found != null) found.intValue = value;
         }
 
-        private static Material GetOrCreateMaterial(string name, string shaderName)
+        internal static Material GetOrCreateMaterial(string name, string shaderName)
         {
             Shader shader = Shader.Find(shaderName);
             if (shader == null)
@@ -365,14 +365,14 @@ namespace Joak.EditorTools
             tonemapping.mode.Override(TonemappingMode.ACES);
 
             Bloom bloom = GetOrAdd<Bloom>(profile);
-            bloom.threshold.Override(1.05f);
-            bloom.intensity.Override(0.45f);
+            bloom.threshold.Override(1.25f);
+            bloom.intensity.Override(0.3f);
             bloom.scatter.Override(0.62f);
 
             ColorAdjustments color = GetOrAdd<ColorAdjustments>(profile);
-            color.postExposure.Override(0.15f);
+            color.postExposure.Override(0.3f);
             color.contrast.Override(8f);
-            color.saturation.Override(-6f);
+            color.saturation.Override(4f);
 
             SplitToning toning = GetOrAdd<SplitToning>(profile);
             toning.shadows.Override(new Color(0.42f, 0.48f, 0.56f));
@@ -407,10 +407,20 @@ namespace Joak.EditorTools
 
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.94f, 0.83f);
-            sun.intensity = 1.35f;
+            sun.color = new Color(1f, 0.93f, 0.81f);
+            sun.intensity = 2.5f;
             sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+            sun.shadowNormalBias = 0.5f;
+            sun.transform.rotation = Quaternion.Euler(35f, -35f, 0f);
+
+            RenderSettings.skybox = ArtSetup.SkyMaterial();
+            Cubemap reflection = ArtSetup.SkyReflection();
+            if (reflection != null)
+            {
+                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+                RenderSettings.customReflectionTexture = reflection;
+                RenderSettings.reflectionIntensity = 0.9f;
+            }
 
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = cameraObject.AddComponent<Camera>();
@@ -418,7 +428,7 @@ namespace Joak.EditorTools
             camera.nearClipPlane = 0.15f;
             camera.farClipPlane = 1400f;
             camera.allowHDR = true;
-            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.clearFlags = CameraClearFlags.Skybox;
             camera.backgroundColor = new Color(0.66f, 0.74f, 0.82f);
             camera.transform.SetPositionAndRotation(new Vector3(0f, 3.5f, -14f), Quaternion.Euler(8f, 0f, 0f));
             cameraObject.AddComponent<AudioListener>();

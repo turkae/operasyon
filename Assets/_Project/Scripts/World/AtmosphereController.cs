@@ -14,6 +14,8 @@ namespace Joak.World
         private static readonly int FogSunColorId = Shader.PropertyToID("_TacticalFogSunColor");
         private static readonly int FogParamsId = Shader.PropertyToID("_TacticalFogParams");
 
+        private static readonly int SunDirectionId = Shader.PropertyToID("_JoakSunDirection");
+
         public Light sun;
         public Color fogColor = new Color(0.69f, 0.74f, 0.77f);
         public Color fogSunColor = new Color(0.96f, 0.86f, 0.67f);
@@ -80,11 +82,12 @@ namespace Joak.World
             Shader.SetGlobalColor(FogSunColorId, fogSunColor.linear);
             Shader.SetGlobalVector(FogParamsId, new Vector4(density, heightFalloff, baseHeight, startDistance));
 
-            // Boş sahnede gökyüzü malzemesi yok; ortam ışığı ve arka plan buradan verilir.
+            if (sun != null) Shader.SetGlobalVector(SunDirectionId, -sun.transform.forward);
+
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.69f, 0.78f);
-            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.52f, 0.52f);
-            RenderSettings.ambientGroundColor = new Color(0.3f, 0.27f, 0.22f);
+            RenderSettings.ambientSkyColor = new Color(0.64f, 0.73f, 0.86f);
+            RenderSettings.ambientEquatorColor = new Color(0.60f, 0.61f, 0.60f);
+            RenderSettings.ambientGroundColor = new Color(0.42f, 0.38f, 0.31f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = fogColor;

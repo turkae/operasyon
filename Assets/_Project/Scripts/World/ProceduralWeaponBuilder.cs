@@ -69,8 +69,11 @@ namespace Joak.World
             return point;
         }
 
-        private static void Attach(Transform target, ProceduralMeshBuilder builder, string name)
+        /// <summary>Hazır model varsa onu, yoksa kodla kurulan şekli takar.</summary>
+        private static void Attach(Transform target, ProceduralMeshBuilder builder, string name, WeaponId id)
         {
+            string part = name == "Body" ? "_Body" : "_Magazine";
+            if (ArtLibrary.Place(id + part, target, 0.06f, 0.006f) != null) return;
             var child = new GameObject(name);
             child.transform.SetParent(target, false);
             child.AddComponent<MeshFilter>().sharedMesh = builder.Build(name);
@@ -116,13 +119,13 @@ namespace Joak.World
             body.Box(Polymer, new Vector3(0.022f, 0.145f, 0.075f), new Vector3(0.007f, 0.045f, 0.06f));
             body.Box(Polymer, new Vector3(0f, 0.17f, 0.075f), new Vector3(0.05f, 0.008f, 0.06f));
             body.Box(Lens, new Vector3(0f, 0.143f, 0.1f), new Vector3(0.008f, 0.008f, 0.002f));
-            Attach(rig.transform, body, "Body");
+            Attach(rig.transform, body, "Body", WeaponId.BattleRifle);
 
             var magazine = new ProceduralMeshBuilder();
             magazine.Box(Steel, new Vector3(0f, -0.055f, 0.135f), new Vector3(0.028f, 0.15f, 0.068f),
                 Quaternion.Euler(-4f, 0f, 0f));
             rig.magazine = Point(rig.transform, "Magazine", Vector3.zero);
-            Attach(rig.magazine, magazine, "MagazineMesh");
+            Attach(rig.magazine, magazine, "MagazineMesh", WeaponId.BattleRifle);
 
             Points(rig, new Vector3(0f, 0.062f, 0.775f), new Vector3(0.032f, 0.075f, 0.12f),
                 new Vector3(0f, 0.015f, 0.29f), new Vector3(0f, 0.145f, -0.02f));
@@ -140,14 +143,14 @@ namespace Joak.World
                 Quaternion.Euler(-10f, 0f, 0f));
             body.Box(Wood, new Vector3(0f, -0.035f, -0.008f), new Vector3(0.03f, 0.1f, 0.045f),
                 Quaternion.Euler(18f, 0f, 0f));
-            Attach(rig.transform, body, "Body");
+            Attach(rig.transform, body, "Body", WeaponId.AssaultRifle);
 
             var magazine = new ProceduralMeshBuilder();
             for (int i = 0; i < 4; i++)
                 magazine.Box(Steel, new Vector3(0f, -0.005f - i * 0.045f, 0.125f + i * i * 0.0065f),
                     new Vector3(0.028f, 0.056f, 0.062f), Quaternion.Euler(-9f - i * 9f, 0f, 0f));
             rig.magazine = Point(rig.transform, "Magazine", Vector3.zero);
-            Attach(rig.magazine, magazine, "MagazineMesh");
+            Attach(rig.magazine, magazine, "MagazineMesh", WeaponId.AssaultRifle);
 
             Points(rig, new Vector3(0f, 0.062f, 0.65f), new Vector3(0.028f, 0.07f, 0.1f),
                 new Vector3(0f, 0.015f, 0.28f), new Vector3(0f, 0.125f, -0.02f));
@@ -167,12 +170,12 @@ namespace Joak.World
                 tip = 0.325f;
             }
 
-            Attach(rig.transform, body, "Body");
+            Attach(rig.transform, body, "Body", suppressed ? WeaponId.SuppressedPistol : WeaponId.Pistol);
 
             var magazine = new ProceduralMeshBuilder();
             magazine.Box(Steel, new Vector3(0f, -0.075f, -0.024f), new Vector3(0.022f, 0.02f, 0.042f));
             rig.magazine = Point(rig.transform, "Magazine", Vector3.zero);
-            Attach(rig.magazine, magazine, "MagazineMesh");
+            Attach(rig.magazine, magazine, "MagazineMesh", suppressed ? WeaponId.SuppressedPistol : WeaponId.Pistol);
 
             Points(rig, new Vector3(0f, 0.058f, tip), new Vector3(0.02f, 0.07f, 0.05f),
                 new Vector3(-0.012f, -0.035f, 0.012f), new Vector3(0f, 0.095f, -0.05f));
@@ -191,12 +194,12 @@ namespace Joak.World
             body.Tube(Polymer, new Vector3(0f, 0.135f, -0.04f), new Vector3(0f, 0.135f, 0.24f), 0.022f, 0.022f, 10);
             body.Tube(Polymer, new Vector3(0f, 0.135f, 0.24f), new Vector3(0f, 0.135f, 0.3f), 0.022f, 0.033f, 10);
             body.Box(Steel, new Vector3(0f, 0.1f, 0.08f), new Vector3(0.016f, 0.03f, 0.1f));
-            Attach(rig.transform, body, "Body");
+            Attach(rig.transform, body, "Body", WeaponId.SniperRifle);
 
             var magazine = new ProceduralMeshBuilder();
             magazine.Box(Steel, new Vector3(0f, 0.005f, 0.11f), new Vector3(0.03f, 0.05f, 0.07f));
             rig.magazine = Point(rig.transform, "Magazine", Vector3.zero);
-            Attach(rig.magazine, magazine, "MagazineMesh");
+            Attach(rig.magazine, magazine, "MagazineMesh", WeaponId.SniperRifle);
 
             Points(rig, new Vector3(0f, 0.065f, 0.86f), new Vector3(0.03f, 0.078f, 0.1f),
                 new Vector3(0f, 0f, 0.29f), new Vector3(0f, 0.135f, -0.09f));

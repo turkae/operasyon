@@ -11,12 +11,17 @@ namespace Joak.World
     {
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Vector3> normals = new List<Vector3>();
+        private readonly List<Vector2> uvs = new List<Vector2>();
+        private readonly List<Color32> colors = new List<Color32>();
         private readonly List<BoneWeight> weights = new List<BoneWeight>();
         private readonly List<Material> materials = new List<Material>();
         private readonly List<List<int>> triangles = new List<List<int>>();
 
         /// <summary>Sonraki parçaların bağlanacağı kemik.</summary>
         public int Bone { get; set; }
+
+        /// <summary>Sonraki köşelerin rengi (zemin malzemesinde katman ağırlığı).</summary>
+        public Color32 Paint { get; set; } = new Color32(255, 255, 255, 255);
 
         public Material[] Materials => materials.ToArray();
 
@@ -37,8 +42,53 @@ namespace Joak.World
         {
             vertices.Add(position);
             normals.Add(normal);
+            colors.Add(Paint);
+            uvs.Add(Unwrap(position, normal));
             weights.Add(new BoneWeight { boneIndex0 = Bone, weight0 = 1f });
             return vertices.Count - 1;
+        }
+
+        /// <summary>Metre cinsinden kutu izdüşümü; döşenebilir dokular her yüzeyde aynı ölçekte kalır.</summary>
+        private static Vector2 Unwrap(Vector3 p, Vector3 n)
+        {
+            float x = Mathf.Abs(n.x), y = Mathf.Abs(n.y), z = Mathf.Abs(n.z);
+            if (y >= x && y >= z) return new Vector2(p.x, p.z);
+            return x > z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y);
+        }
+
+        /// <summary>Doku koordinatı elle verilen dörtgen (yol, tabela).</summary>
+        public void Quad(Material material, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal,
+            Vector2 uvA, Vector2 uvB, Vector2 uvC, Vector2 uvD)
+        {
+            int start = vertices.Count;
+            Quad(material, a, b, c, d, normal);
+            uvs[start] = uvA;
+            uvs[start + 1] = uvB;
+            uvs[start + 2] = uvC;
+            uvs[start + 3] = uvD;
+        }
+
+        /// <summary>Köşe normalleri paylaşılan düzgün yüzey ızgarası (arazi, dağlar).</summary>
+        public void Grid(Material material, Vector3[,] points, Vector3[,] pointNormals, Color32[,] paint)
+        {
+            int width = points.GetLength(0);
+            int depth = points.GetLength(1);
+            int start = vertices.Count;
+            for (int i = 0; i < width; i++)
+            for (int j = 0; j < depth; j++)
+            {
+                Paint = paint[i, j];
+                Vertex(points[i, j], pointNormals[i, j]);
+            }
+
+            List<int> list = Indices(material);
+            for (int i = 0; i < width - 1; i++)
+            for (int j = 0; j < depth - 1; j++)
+            {
+                int a = start + i * depth + j;
+                Triangle(list, a, a + 1, a + depth + 1);
+                Triangle(list, a, a + depth + 1, a + depth);
+            }
         }
 
         /// <summary>Sarım yönü verilen normale göre düzeltilir.</summary>
@@ -99,6 +149,10 @@ namespace Joak.World
                 Vector3 radial = side * Mathf.Cos(angle) + other * Mathf.Sin(angle);
                 Vertex(from + radial * fromRadius, radial);
                 Vertex(to + radial * toRadius, radial);
+                // Doku silindirin çevresine metre ölçeğinde sarılır.
+                float around = angle * Mathf.Max(fromRadius, toRadius);
+                uvs[uvs.Count - 2] = new Vector2(around, 0f);
+                uvs[uvs.Count - 1] = new Vector2(around, Vector3.Distance(from, to));
             }
 
             for (int i = 0; i < sides; i++)
@@ -157,7 +211,10 @@ namespace Joak.World
         {
             var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
+            if (vertices.Count > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.SetColors(colors);
             mesh.subMeshCount = triangles.Count;
             for (int i = 0; i < triangles.Count; i++) mesh.SetTriangles(triangles[i], i);
 
@@ -165,6 +222,13 @@ namespace Joak.World
             {
                 mesh.boneWeights = weights.ToArray();
                 mesh.bindposes = bindposes;
+            }
+
+            foreach (Material material in materials)
+            {
+                if (material == null || !material.HasProperty("_BumpMap") || material.GetTexture("_BumpMap") == null) continue;
+                mesh.RecalculateTangents();
+                break;
             }
 
             mesh.RecalculateBounds();

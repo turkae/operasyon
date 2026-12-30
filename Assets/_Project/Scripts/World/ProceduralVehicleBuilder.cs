@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Joak.Core;
 using Joak.Weapons;
 using UnityEngine;
 
@@ -42,12 +43,37 @@ namespace Joak.World
             return root.AddComponent<VehicleRig>();
         }
 
-        private static void Wheels(VehicleRig rig, float halfTrack, float front, float rear, float radius)
+        /// <summary>Hazır gövdeyi yerleştirir; model yoksa false döner ve kodla kurulan gövde kullanılır.</summary>
+        private static bool Body(VehicleRig rig, string model, Color? tint = null)
+        {
+            GameObject body = ArtLibrary.Place(model + "_Body", rig.transform, 0.16f, 0.006f);
+            if (body == null) return false;
+            if (tint.HasValue) Tint(body, model, tint.Value);
+            return true;
+        }
+
+        private static void Tint(GameObject target, string model, Color tint)
+        {
+            Material source = ArtLibrary.Surface(model);
+            if (source == null) return;
+            var painted = new Material(source) { color = tint };
+            foreach (Renderer part in target.GetComponentsInChildren<Renderer>()) part.sharedMaterial = painted;
+        }
+
+        private static void Wheels(VehicleRig rig, string model, float halfTrack, float front, float rear, float radius)
         {
             rig.wheelRadius = radius;
             foreach (float z in new[] { front, rear })
             foreach (float x in new[] { -halfTrack, halfTrack })
             {
+                GameObject ready = ArtLibrary.Place(model + "_Wheel", rig.transform, 0.07f, 0.006f);
+                if (ready != null)
+                {
+                    ready.transform.localPosition = new Vector3(x, radius, z);
+                    rig.wheels.Add(ready.transform);
+                    continue;
+                }
+
                 var builder = new ProceduralMeshBuilder();
                 builder.Tube(Rubber, Vector3.left * 0.22f, Vector3.right * 0.22f, radius, radius, 14);
                 builder.Tube(MapKit.Paint(0.3f, 0.31f, 0.3f, 0.45f), Vector3.left * 0.24f, Vector3.right * 0.24f,
@@ -59,15 +85,24 @@ namespace Joak.World
             }
         }
 
-        private static void LightBar(VehicleRig rig, Vector3 position, float width)
+        private static void LightBar(VehicleRig rig, string model, Vector3 position, float width)
         {
             for (int i = 0; i < 2; i++)
             {
+                Vector3 at = position + Vector3.right * (i == 0 ? -width * 0.25f : width * 0.25f);
+                GameObject ready = ArtLibrary.Place(model + (i == 0 ? "_BeaconRed" : "_BeaconBlue"), rig.transform);
+                if (ready != null)
+                {
+                    ready.transform.localPosition = at;
+                    rig.beacons.Add(ready.GetComponentInChildren<Renderer>());
+                    continue;
+                }
+
                 var builder = new ProceduralMeshBuilder();
                 Material lens = i == 0 ? MapKit.Paint(0.9f, 0.05f, 0.04f, 0.8f) : MapKit.Paint(0.05f, 0.2f, 0.95f, 0.8f);
                 builder.Box(lens, Vector3.zero, new Vector3(width * 0.45f, 0.16f, 0.32f));
                 GameObject lamp = MapKit.MeshObject("Beacon", builder, rig.transform);
-                lamp.transform.localPosition = position + Vector3.right * (i == 0 ? -width * 0.25f : width * 0.25f);
+                lamp.transform.localPosition = at;
                 rig.beacons.Add(lamp.GetComponent<Renderer>());
             }
         }
@@ -83,6 +118,79 @@ namespace Joak.World
         public static VehicleRig Armored(Transform parent)
         {
             VehicleRig rig = Root("ArmoredCarrier", parent);
+            if (!Body(rig, "Armored")) ArmoredShape(rig);
+
+            Wheels(rig, "Armored", 1.22f, 2.0f, -1.75f, 0.62f);
+            LightBar(rig, "Armored", new Vector3(0f, 2.66f, 0.55f), 1.4f);
+            MapKit.Collide(rig.gameObject, new Vector3(0f, 1.6f, 0.15f), new Vector3(2.6f, 2.1f, 5.9f), SurfaceKind.Metal, "Vehicle");
+            return rig;
+        }
+
+        /// <summary>Mavi asayiş devriye aracı.</summary>
+        public static VehicleRig PatrolVan(Transform parent)
+        {
+            VehicleRig rig = Root("PatrolVan", parent);
+            if (!Body(rig, "PatrolVan")) PatrolVanShape(rig);
+
+            Wheels(rig, "PatrolVan", 0.8f, 1.25f, -1.55f, 0.36f);
+            LightBar(rig, "PatrolVan", new Vector3(0f, 2.1f, -0.1f), 1.2f);
+            MapKit.Collide(rig.gameObject, new Vector3(0f, 1.15f, -0.2f), new Vector3(1.9f, 1.6f, 4.2f), SurfaceKind.Metal, "Vehicle");
+            return rig;
+        }
+
+        /// <summary>Yükseltilmiş, açık kasalı pikap.</summary>
+        public static VehicleRig Pickup(Transform parent, Color paint)
+        {
+            VehicleRig rig = Root("Pickup", parent);
+            if (!Body(rig, "Pickup", paint)) PickupShape(rig, paint);
+
+            Wheels(rig, "Pickup", 0.9f, 1.55f, -1.65f, 0.55f);
+
+            MapKit.Collide(rig.gameObject, new Vector3(0f, 1.45f, 0.75f), new Vector3(2.05f, 1.1f, 3.1f), SurfaceKind.Metal, "Vehicle");
+            MapKit.Collide(rig.gameObject, new Vector3(0f, 0.9f, -1.65f), new Vector3(2.05f, 0.3f, 2f), SurfaceKind.Metal, "Vehicle");
+            return rig;
+        }
+
+        /// <summary>Koyu gri, sarı şeritli genel maksat helikopteri.</summary>
+        public static VehicleRig Helicopter(Transform parent, Material blur)
+        {
+            VehicleRig rig = Root("Helicopter", parent);
+            if (Body(rig, "Helicopter"))
+            {
+                rig.mainRotor = ArtLibrary.Place("Helicopter_MainRotor", rig.transform).transform;
+                rig.tailRotor = ArtLibrary.Place("Helicopter_TailRotor", rig.transform).transform;
+            }
+            else
+            {
+                HelicopterShape(rig);
+            }
+
+            rig.mainRotor.localPosition = new Vector3(0f, 3.5f, -0.4f);
+            rig.tailRotor.localPosition = new Vector3(0.28f, 3.2f, -7.8f);
+
+            if (blur != null)
+            {
+                GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                disc.name = "RotorDisc";
+                disc.GetComponent<Collider>().enabled = false;
+                Object.Destroy(disc.GetComponent<Collider>());
+                disc.transform.SetParent(rig.transform, false);
+                disc.transform.localPosition = new Vector3(0f, 3.52f, -0.4f);
+                disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                disc.transform.localScale = new Vector3(13f, 13f, 1f);
+                disc.GetComponent<MeshRenderer>().sharedMaterial = blur;
+                disc.SetActive(false);
+                rig.rotorDisc = disc.transform;
+            }
+
+            MapKit.Collide(rig.gameObject, new Vector3(0f, 1.8f, 0.2f), new Vector3(2.4f, 2f, 6f), SurfaceKind.Metal, "Vehicle");
+            return rig;
+        }
+
+        // ---------------------------------------------------------------- Modeli olmayan kurulum için şekiller
+
+        private static void ArmoredShape(VehicleRig rig)
+        {
             Material olive = MapKit.Paint(0.25f, 0.28f, 0.16f, 0.3f);
             Material dark = MapKit.Paint(0.15f, 0.17f, 0.1f, 0.2f);
             var body = new ProceduralMeshBuilder();
@@ -109,17 +217,10 @@ namespace Joak.World
             Sides(body, White, "156", 1.28f, 1.35f, 1.6f, 0.6f);
             BlockLettering.Add(body, White, "JANDARMA", new Vector3(0f, 1.5f, -2.63f), Quaternion.identity, 1.8f);
             MapKit.MeshObject("Body", body, rig.transform);
-
-            Wheels(rig, 1.22f, 2.0f, -1.75f, 0.62f);
-            LightBar(rig, new Vector3(0f, 2.66f, 0.55f), 1.4f);
-            MapKit.Collide(rig.gameObject, new Vector3(0f, 1.6f, 0.15f), new Vector3(2.6f, 2.1f, 5.9f), SurfaceKind.Metal, "Vehicle");
-            return rig;
         }
 
-        /// <summary>Mavi asayiş devriye aracı.</summary>
-        public static VehicleRig PatrolVan(Transform parent)
+        private static void PatrolVanShape(VehicleRig rig)
         {
-            VehicleRig rig = Root("PatrolVan", parent);
             Material blue = MapKit.Paint(0.04f, 0.16f, 0.45f, 0.55f);
             Material red = MapKit.Paint(0.8f, 0.05f, 0.04f, 0.4f);
             var body = new ProceduralMeshBuilder();
@@ -140,17 +241,10 @@ namespace Joak.World
             Sides(body, White, "112 ACİL", 0.955f, 0.68f, -0.5f, 1.1f);
             BlockLettering.Add(body, White, "JANDARMA", new Vector3(0f, 1.15f, -2.27f), Quaternion.identity, 1.3f);
             MapKit.MeshObject("Body", body, rig.transform);
-
-            Wheels(rig, 0.88f, 1.25f, -1.55f, 0.36f);
-            LightBar(rig, new Vector3(0f, 2.12f, -0.1f), 1.2f);
-            MapKit.Collide(rig.gameObject, new Vector3(0f, 1.15f, -0.2f), new Vector3(1.9f, 1.6f, 4.2f), SurfaceKind.Metal, "Vehicle");
-            return rig;
         }
 
-        /// <summary>Yükseltilmiş, açık kasalı pikap.</summary>
-        public static VehicleRig Pickup(Transform parent, Color paint)
+        private static void PickupShape(VehicleRig rig, Color paint)
         {
-            VehicleRig rig = Root("Pickup", parent);
             Material body = SurfaceMaterials.Get(paint, 0.4f);
             var mesh = new ProceduralMeshBuilder();
             mesh.Box(body, new Vector3(0f, 1.2f, 1.55f), new Vector3(2f, 0.6f, 1.6f));
@@ -166,17 +260,10 @@ namespace Joak.World
             mesh.Box(body, new Vector3(0f, 1.3f, -2.62f), new Vector3(2f, 0.5f, 0.1f));
             mesh.Box(Rubber, new Vector3(0f, 0.85f, 2.42f), new Vector3(2.05f, 0.25f, 0.15f));
             MapKit.MeshObject("Body", mesh, rig.transform);
-            Wheels(rig, 1.02f, 1.55f, -1.65f, 0.55f);
-
-            MapKit.Collide(rig.gameObject, new Vector3(0f, 1.45f, 0.75f), new Vector3(2.05f, 1.1f, 3.1f), SurfaceKind.Metal, "Vehicle");
-            MapKit.Collide(rig.gameObject, new Vector3(0f, 0.9f, -1.65f), new Vector3(2.05f, 0.3f, 2f), SurfaceKind.Metal, "Vehicle");
-            return rig;
         }
 
-        /// <summary>Koyu gri, sarı şeritli genel maksat helikopteri.</summary>
-        public static VehicleRig Helicopter(Transform parent, Material blur)
+        private static void HelicopterShape(VehicleRig rig)
         {
-            VehicleRig rig = Root("Helicopter", parent);
             Material grey = MapKit.Paint(0.2f, 0.22f, 0.24f, 0.35f);
             Material yellow = MapKit.Paint(0.92f, 0.72f, 0.05f, 0.4f);
             var body = new ProceduralMeshBuilder();
@@ -206,31 +293,11 @@ namespace Joak.World
             rotor.Box(Rubber, Vector3.zero, new Vector3(0.36f, 0.05f, 13f));
             rotor.Tube(grey, Vector3.down * 0.35f, Vector3.up * 0.1f, 0.2f, 0.16f, 8);
             rig.mainRotor = MapKit.MeshObject("MainRotor", rotor, rig.transform).transform;
-            rig.mainRotor.localPosition = new Vector3(0f, 3.5f, -0.4f);
 
             var tail = new ProceduralMeshBuilder();
             tail.Box(Rubber, Vector3.zero, new Vector3(0.05f, 2.4f, 0.18f));
             tail.Box(Rubber, Vector3.zero, new Vector3(0.05f, 0.18f, 2.4f));
             rig.tailRotor = MapKit.MeshObject("TailRotor", tail, rig.transform).transform;
-            rig.tailRotor.localPosition = new Vector3(0.28f, 3.2f, -7.8f);
-
-            if (blur != null)
-            {
-                GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                disc.name = "RotorDisc";
-                disc.GetComponent<Collider>().enabled = false;
-                Object.Destroy(disc.GetComponent<Collider>());
-                disc.transform.SetParent(rig.transform, false);
-                disc.transform.localPosition = new Vector3(0f, 3.52f, -0.4f);
-                disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                disc.transform.localScale = new Vector3(13f, 13f, 1f);
-                disc.GetComponent<MeshRenderer>().sharedMaterial = blur;
-                disc.SetActive(false);
-                rig.rotorDisc = disc.transform;
-            }
-
-            MapKit.Collide(rig.gameObject, new Vector3(0f, 1.8f, 0.2f), new Vector3(2.4f, 2f, 6f), SurfaceKind.Metal, "Vehicle");
-            return rig;
         }
     }
 }

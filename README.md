@@ -5,11 +5,12 @@ GTA 5 modeli, dokusu veya sesi içermez.
 
 ## Durum
 
-Tüm modüller yazıldı: çekirdek, oyuncu ve silahlar, yapay zekâ, harita, araçlar, dokunmatik HUD.
-Kod Unity 6000.0.32f1 ve URP kütüphanelerine karşı hatasız derleniyor.
+Tüm modüller yazıldı ve ilk APK Unity Build Automation ile üretilip telefonda çalıştırıldı.
 
-**Oyun henüz hiç çalıştırılmadı ve APK üretilmedi** (derleme için Unity lisansı gerekiyor). Özel shader'lar
-derlenip denenmedi. İlk çalıştırmada düzeltilecek hatalar çıkması beklenmelidir.
+Görsel yenileme: karakterler, silahlar, araçlar, ağaçlar ve zemin dokulu, ayrıntılı modellerle değiştirildi
+(`Assets/_Project/Art`, kaynakları ve lisansları `Tools/ArtPipeline/README.md`). Bu sürümün C# kodu Unity 6000.0
+kütüphanelerine karşı derlendi; harita ve karakter kodu Unity dışında çalıştırılıp görüntüsü kontrol edildi.
+**Unity içinde ve telefonda henüz denenmedi**; ışık, performans ve shader davranışı cihazda doğrulanmalıdır.
 
 ## APK üretme
 
@@ -19,7 +20,7 @@ derlenip denenmedi. İlk çalıştırmada düzeltilecek hatalar çıkması bekle
 **JOAK > Tek Tıkla Kurulum**, sonra **File > Build Profiles > Android > Build**.
 
 **B) Unity Build Automation (tarayıcıdan):** depoyu ve dalı bağlayın, platform Android, App Bundle kapalı,
-gelişmiş ayarlarda *Pre-Export Method* = `CiBuild.PreExport`. Ücretsiz hesapla kullanım koşulları doğrulanmadı.
+gelişmiş ayarlarda *Pre-Export Method* = `CiBuild.PreExport`. İlk APK bu yolla, ücretsiz hesapla üretildi.
 
 **C) GitHub Actions:** `.github/workflows/android-apk.yml` elle çalıştırılır; `UNITY_LICENSE`, `UNITY_EMAIL`,
 `UNITY_PASSWORD` sırları gerekir.
