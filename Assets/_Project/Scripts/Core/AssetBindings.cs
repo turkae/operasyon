@@ -58,6 +58,10 @@ namespace Joak.Core
         public Material glassHudMaterial;
         public Material bulletDecalMaterial;
         public Material rotorBlurMaterial;
+        public Material particleMaterial;
+        public Material flashMaterial;
+        [Tooltip("Prosedürel karakter ve silahların temel URP Lit malzemesi.")]
+        public Material surfaceMaterial;
 
         [Header("Diyalog")]
         public DialogueLibrary dialogue;

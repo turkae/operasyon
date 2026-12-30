@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using Joak.Core;
+using Joak.Player;
+using Joak.Weapons;
 using Joak.World;
 using UnityEditor;
 using UnityEditor.Build;
@@ -218,6 +220,11 @@ namespace Joak.EditorTools
             bindings.bulletDecalMaterial = GetOrCreateMaterial("BulletDecal", "JOAK/BulletDecal");
             bindings.rotorBlurMaterial = GetOrCreateMaterial("RotorBlur", "JOAK/RotorBlur");
             bindings.dialogue = dialogue;
+            bindings.particleMaterial = GetOrCreateMaterial("Particle", "JOAK/SoftParticle");
+            bindings.flashMaterial = GetOrCreateMaterial("MuzzleFlash", "JOAK/SoftParticle");
+            if (bindings.flashMaterial != null)
+                bindings.flashMaterial.SetFloat("_DstBlend", (float)BlendMode.One);
+            bindings.surfaceMaterial = GetOrCreateMaterial("Surface", "Universal Render Pipeline/Lit");
             EditorUtility.SetDirty(bindings);
             AssetDatabase.SaveAssets();
             return bindings;
@@ -425,6 +432,8 @@ namespace Joak.EditorTools
             systems.AddComponent<HapticsManager>();
             systems.AddComponent<PoolManager>();
             systems.AddComponent<RadioDialogueSystem>();
+            systems.AddComponent<Ballistics>();
+            cameraObject.AddComponent<TPSCameraController>();
             var atmosphere = systems.AddComponent<AtmosphereController>();
             atmosphere.sun = sun;
 
@@ -453,6 +462,17 @@ namespace Joak.EditorTools
             if (terrainLayer >= 0) ground.layer = terrainLayer;
             if (bindings.terrainMaterial != null)
                 ground.GetComponent<MeshRenderer>().sharedMaterial = bindings.terrainMaterial;
+
+            ground.AddComponent<SurfaceTag>();
+
+            var spawn = new GameObject("PlayerSpawn");
+            spawn.transform.SetParent(world, false);
+            spawn.transform.position = new Vector3(0f, 0.05f, -3f);
+            spawn.AddComponent<PlayerSpawner>();
+
+            var range = new GameObject("SandboxRange");
+            range.transform.SetParent(world, false);
+            range.AddComponent<SandboxRange>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
