@@ -35,6 +35,7 @@ namespace Joak.World
         private float fallBlend;
         private float recoil;
         private bool hiddenForHands;
+        private Transform viewer;
 
         public void SetWeapon(WeaponRig weapon)
         {
@@ -61,6 +62,9 @@ namespace Joak.World
             }
 
             if (hips == null) return;
+
+            if (viewer == null && Camera.main != null) viewer = Camera.main.transform;
+            if (viewer != null && (viewer.position - transform.position).sqrMagnitude > 170f * 170f) return;
 
             float fallTarget = Dead || Lying ? 1f : 0f;
             if (fallBlend != fallTarget)

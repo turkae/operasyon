@@ -202,6 +202,13 @@ namespace Joak.AI
             Transform door = transport.DoorFor(seat);
             if (!Near(door.position, 1.3f) && MoveTo(door.position, 5f)) return;
 
+            BoardNow();
+        }
+
+        /// <summary>Atanmış koltuğa hemen oturur.</summary>
+        public void BoardNow()
+        {
+            if (!boarding || transport == null) return;
             boarding = false;
             IsAboard = true;
             CoverFinder.Release(this);

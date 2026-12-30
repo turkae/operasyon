@@ -3,6 +3,7 @@ using System.IO;
 using Joak.AI;
 using Joak.Core;
 using Joak.Player;
+using Joak.UI;
 using Joak.Weapons;
 using Joak.World;
 using UnityEditor;
@@ -415,7 +416,7 @@ namespace Joak.EditorTools
             var camera = cameraObject.AddComponent<Camera>();
             camera.fieldOfView = 60f;
             camera.nearClipPlane = 0.15f;
-            camera.farClipPlane = 1500f;
+            camera.farClipPlane = 1400f;
             camera.allowHDR = true;
             camera.transform.SetPositionAndRotation(new Vector3(0f, 3.5f, -14f), Quaternion.Euler(8f, 0f, 0f));
             cameraObject.AddComponent<AudioListener>();
@@ -455,26 +456,17 @@ namespace Joak.EditorTools
             Anchor(world, AnchorId.DepotYard, new Vector3(70f, 42f, 2370f), 18f, MissionSignal.ReachedDepotYard);
             Anchor(world, AnchorId.DepotInterior, new Vector3(82f, 42f, 2385f), 6f, MissionSignal.EnteredDepot);
 
-            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "GroundPreview";
-            ground.transform.SetParent(world, false);
-            ground.transform.position = new Vector3(0f, -0.02f, 0f);
-            ground.transform.localScale = new Vector3(40f, 1f, 40f);
-            int terrainLayer = LayerMask.NameToLayer("Terrain");
-            if (terrainLayer >= 0) ground.layer = terrainLayer;
-            if (bindings.terrainMaterial != null)
-                ground.GetComponent<MeshRenderer>().sharedMaterial = bindings.terrainMaterial;
-
-            ground.AddComponent<SurfaceTag>();
-
             var spawn = new GameObject("PlayerSpawn");
             spawn.transform.SetParent(world, false);
             spawn.transform.position = new Vector3(0f, 0.05f, -3f);
             spawn.AddComponent<PlayerSpawner>();
 
-            var range = new GameObject("SandboxRange");
-            range.transform.SetParent(world, false);
-            range.AddComponent<SandboxRange>();
+            var mission = new GameObject("MissionMap");
+            mission.transform.SetParent(world, false);
+            mission.AddComponent<ProceduralMissionMapBuilder>();
+            mission.AddComponent<MissionPopulator>();
+            mission.AddComponent<CinematicDirector>();
+            systems.AddComponent<TacticalHUDController>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }

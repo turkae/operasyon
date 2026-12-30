@@ -199,7 +199,7 @@ namespace Joak.AI
         public bool CanSee(HealthSystem other)
         {
             Vector3 eye = transform.position + Vector3.up * (1.6f * Health.Posture);
-            return Clear(eye, other.AimPoint, other.transform);
+            return !SmokeGrenade.Blocks(eye, other.AimPoint) && Clear(eye, other.AimPoint, other.transform);
         }
 
         private bool Clear(Vector3 from, Vector3 to, Transform ignored)

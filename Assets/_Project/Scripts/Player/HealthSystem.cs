@@ -24,6 +24,8 @@ namespace Joak.Player
 
         /// <summary>Teslim olan veya ölü taklidi yapan; AI kendiliğinden hedef almaz.</summary>
         public bool IgnoredByAi { get; set; }
+        /// <summary>Oyuncu gelmeden önceki senaryo çatışmasında hasar işlenmez.</summary>
+        public bool Invulnerable { get; set; }
         /// <summary>1 ayakta, daha küçük değer çömelmiş duruş.</summary>
         public float Posture { get; set; } = 1f;
         public float Health { get; private set; }
@@ -31,6 +33,8 @@ namespace Joak.Player
         public Team Team => team;
         public Vector3 AimPoint => transform.position + Vector3.up * (1.25f * Posture);
 
+        /// <summary>İsabet işareti gibi genel dinleyiciler için.</summary>
+        public static event Action<HealthSystem, DamageInfo> AnyDamaged;
         public event Action<HealthSystem, DamageInfo> Damaged;
         public event Action<HealthSystem, DamageInfo> Died;
 
@@ -57,7 +61,7 @@ namespace Joak.Player
 
         public void ApplyDamage(in DamageInfo info)
         {
-            if (!IsAlive) return;
+            if (!IsAlive || Invulnerable) return;
 
             float height = (info.point.y - transform.position.y) / Mathf.Max(0.1f, Posture);
             float multiplier = height > 1.55f ? 2.6f : height < 0.85f ? 0.7f : armor;
@@ -66,6 +70,7 @@ namespace Joak.Player
 
             if (isCommander && HapticsManager.Instance != null) HapticsManager.Instance.Damage();
             Damaged?.Invoke(this, info);
+            AnyDamaged?.Invoke(this, info);
 
             if (Health <= 0f) Die(info);
         }

@@ -212,6 +212,18 @@ namespace Joak.Weapons
             }
         }
 
+        /// <summary>İz ve ses bırakmayan toz bulutu (rotor rüzgârı).</summary>
+        public static void Dust(Vector3 point)
+        {
+            if (!Ensure()) return;
+            GameObject puff = PoolManager.Instance.Spawn(PuffKey, point, Quaternion.LookRotation(Vector3.up), 0.8f);
+            if (puff == null || !puff.TryGetComponent(out ParticleSystem particles)) return;
+            ParticleSystem.MainModule main = particles.main;
+            main.startColor = new Color(0.62f, 0.52f, 0.38f);
+            particles.Clear();
+            particles.Play();
+        }
+
         public static LineRenderer SpawnTracer(Vector3 origin)
         {
             if (!Ensure()) return null;

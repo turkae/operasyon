@@ -151,6 +151,34 @@ namespace Joak.AI
                 return;
             }
 
+            AssignSeats(group);
+        }
+
+        public void Dismount(SquadGroup group)
+        {
+            foreach (ISquadTransport vehicle in transports)
+            {
+                if (!vehicle.IsStopped) return;
+                vehicle.SetDoorsOpen(true);
+            }
+
+            dismounting = true;
+            foreach (JOAKOperatorAI member in members)
+                if (member != null && Includes(group, member)) member.Dismount();
+        }
+
+        public void NotifyBoarded() => NotifyRosterChanged();
+
+        /// <summary>Komutan araca binince geride kalanlar beklemeden yerleşir.</summary>
+        public void BoardImmediately()
+        {
+            AssignSeats(SquadGroup.All);
+            foreach (JOAKOperatorAI member in members)
+                if (member != null) member.BoardNow();
+        }
+
+        private void AssignSeats(SquadGroup group)
+        {
             if (transports.Count == 0) return;
 
             int vehicle = 0;
@@ -169,21 +197,6 @@ namespace Joak.AI
                 member.Board(transports[vehicle], seat++);
             }
         }
-
-        public void Dismount(SquadGroup group)
-        {
-            foreach (ISquadTransport vehicle in transports)
-            {
-                if (!vehicle.IsStopped) return;
-                vehicle.SetDoorsOpen(true);
-            }
-
-            dismounting = true;
-            foreach (JOAKOperatorAI member in members)
-                if (member != null && Includes(group, member)) member.Dismount();
-        }
-
-        public void NotifyBoarded() => NotifyRosterChanged();
 
         private void Update()
         {
