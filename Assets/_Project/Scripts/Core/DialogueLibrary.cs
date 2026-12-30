@@ -51,50 +51,50 @@ namespace Joak.Core
             const string commander = "Komutan";
             const string green = "Yeşil Tim";
             const string yellow = "Sarı Tim";
-            const string survivor = "Uzm. Baran";
+            const string survivor = "Jandarma";
 
             var list = new List<DialogueLine>
             {
-                new DialogueLine("intro_01", "Devriye", "Yamaçta nişancı var! Başınızı kaldırmayın!"),
-                new DialogueLine("intro_02", survivor, "Telsiz cevap vermiyor! Anonsumuz yarıda kesildi!"),
-                new DialogueLine("intro_03", "Pusucu", "Sarıldınız! Silahı bırakın, sizi sağ alacağız!"),
-                new DialogueLine("intro_04", survivor, "Bu silah yere düşmez! Arkadaşlarımız gelecek!"),
-                new DialogueLine("intro_05", survivor, "Yiğit! Yiğit, ses ver!"),
-                new DialogueLine("intro_06", "Er Yiğit", "Vuruldum... Bacağımı oynatamıyorum!"),
-                new DialogueLine("intro_07", survivor, "Dayan kardeşim. Kimse yanına yaklaşamayacak."),
+                new DialogueLine("intro_01", "Devriye", "Dayanın aslanlarım, sniper var!"),
+                new DialogueLine("intro_02", survivor, "Telsizler çalışmıyor, anons yarıda kesildi!"),
+                new DialogueLine("intro_03", "Pusucu", "Teslim olun, sizi rehin alacağız!"),
+                new DialogueLine("intro_04", survivor, "Asla teslim olmam, Özel Harekat gelecek!"),
+                new DialogueLine("intro_05", survivor, "Cemil iyi misin?"),
+                new DialogueLine("intro_06", "Yaralı Asker", "Komutanım, bacağımı hissetmiyorum!"),
+                new DialogueLine("intro_07", survivor, "Dayanın, buradayım!"),
 
-                new DialogueLine("brief_01", commander, "Dinleyin. Asayiş devriyemizin telsizi on iki dakika önce kesildi."),
-                new DialogueLine("brief_02", commander, "Son sinyal dağ yolundaki keskin virajdan. Pusu ihtimali yüksek."),
-                new DialogueLine("brief_03", commander, "Üç zırhlı, tek konvoy. Kardeşlerimizi alıp döneceğiz."),
+                new DialogueLine("brief_01", commander, "Devriye ekibimizin telsizi kesildi."),
+                new DialogueLine("brief_02", commander, "Son sinyal konumu tespit edildi."),
+                new DialogueLine("brief_03", commander, "Kardeşlerimizi kurtarmaya gidiyoruz. Araçlara!"),
                 new DialogueLine("brief_04", "Tim", "Emredersiniz komutanım!"),
                 new DialogueLine("board_01", green, "Yeşil Tim araçta, hazırız.", true),
                 new DialogueLine("board_02", yellow, "Sarı Tim tamam.", true),
 
-                new DialogueLine("convoy_01", green, "Navigasyon yok, ana yoldan devam ediyoruz.", true),
+                new DialogueLine("convoy_01", green, "GPS yok, ana yoldan devam.", true),
                 new DialogueLine("convoy_02", commander, "Gaza yüklenin, her saniye önemli.", true),
-                new DialogueLine("convoy_03", yellow, "Sis bastırıyor, bölgeye yaklaştık.", true),
-                new DialogueLine("convoy_04", commander, "Sirenleri kapatın, sessiz yaklaşıyoruz.", true),
-                new DialogueLine("convoy_05", green, "Silah sesleri! Virajın arkasından geliyor!", true),
+                new DialogueLine("convoy_03", yellow, "Sis bastırıyor.", true),
+                new DialogueLine("convoy_04", commander, "Bölgeye yaklaştık, sireni kapatalım, sessiz gidelim.", true),
+                new DialogueLine("convoy_05", green, "Silah sesleri buradan geliyor!", true),
                 new DialogueLine("convoy_06", commander, "Hızlanın!", true),
 
                 new DialogueLine("intervene_01", commander, "İn, in, in! Yol kenarını ve pikap kasalarını temizleyin!"),
-                new DialogueLine("intervene_02", survivor, "Geldiniz... Şükür. İki yaralımız var komutanım."),
+                new DialogueLine("intervene_02", survivor, "Komutanım! İki yaralımız var."),
                 new DialogueLine("intervene_03", commander, "Yaralıların başında kal. Gerisi bizde."),
 
-                new DialogueLine("ridge_01", green, "Yukarıdalar! Çamların arasında nişancı var!", true),
-                new DialogueLine("ridge_02", commander, "Çevre güvenliğini alın, yürüyün! Yeşil sağdan, Sarı soldan.", true),
+                new DialogueLine("ridge_01", green, "Yukarıdalar!", true),
+                new DialogueLine("ridge_02", commander, "Çevre güvenliği alın, yürüyün!", true),
                 new DialogueLine("ridge_03", yellow, "Kaçıyorlar! Yukarıdaki depoya çekiliyorlar.", true),
 
                 new DialogueLine("depot_01", commander, "Variller ve makaralar siper. Önce bahçeyi temizleyin."),
-                new DialogueLine("depot_02", commander, "Kapıda yığılmayın. Birlikte giriyoruz!"),
-                new DialogueLine("depot_03", green, "Teslim oluyor gibi... Dikkat, elinde tabanca!"),
+                new DialogueLine("depot_02", commander, "Depoya birlikte giriyoruz!"),
+                new DialogueLine("depot_03", green, "Teslim oluyor gibi... Dikkat, tabanca çekiyor!"),
                 new DialogueLine("depot_04", yellow, "Depo temiz komutanım."),
 
                 new DialogueLine("regroup_01", commander, "Yola dönüyoruz. Yaralıların yanında toplanın.", true),
-                new DialogueLine("twist_01", survivor, "Komutanım, yerdeki! Silahına davranıyor!"),
-                new DialogueLine("twist_02", survivor, "Kıpırdadığını gördüm, o yüzden ateş ettim komutanım."),
-                new DialogueLine("twist_03", survivor, "Tabancamda mermi kalmamıştı. Bu tüfeği onlardan birinden aldım."),
-                new DialogueLine("twist_04", commander, "Gözün açıkmış Baran. Eline sağlık."),
+                new DialogueLine("twist_01", survivor, "Komutanım, canlıymış!"),
+                new DialogueLine("twist_02", survivor, "Canlı olduğunu fark ettiğim için sıktım komutanım!"),
+                new DialogueLine("twist_03", survivor, "Tabancamın mermisi bitmişti, hainin birinden aldım."),
+                new DialogueLine("twist_04", commander, "Eline sağlık."),
                 new DialogueLine("roll_start", commander, "Toplanın! Sayım ver!"),
             };
 
@@ -109,8 +109,8 @@ namespace Joak.Core
 
             list.Add(new DialogueLine("roll_end", commander, "On bir, tam. Çevre güvenliği alınsın."));
             list.Add(new DialogueLine("evac_01", commander,
-                "Yuva, Yuva, burası Kartal-1. Görev başarılı, personelimiz kurtarıldı. İki yaralımız var, acil helikopter istiyorum. Tamam.", true));
-            list.Add(new DialogueLine("evac_02", "Yuva", "Kartal-1, anlaşıldı. Helikopter yola çıktı.", true));
+                "Yuva, Yuva, konuşan Kartal-1. Operasyon başarılı, aslanlarımızı kurtardık, lakin ikisi yaralı. Acilen helikopter gönderin. Tamam.", true));
+            list.Add(new DialogueLine("evac_02", "Yuva", "Anlaşıldı Kartal-1.", true));
             list.Add(new DialogueLine("evac_03", commander, "İniş alanını boşaltın, yaralıları taşımaya hazır olun."));
             list.Add(new DialogueLine("evac_04", "Pilot", "Kartal-1, yaralılar emniyette. Kalkıyoruz.", true));
             list.Add(new DialogueLine("complete_01", "Yuva", "Kartal-1, elinize sağlık. Yuva'ya dönün.", true));

@@ -1,4 +1,5 @@
 using System;
+using Joak.World;
 using UnityEngine;
 
 namespace Joak.Player
@@ -61,7 +62,10 @@ namespace Joak.Player
             Carried = wounded;
             Transform t = wounded.transform;
             t.SetParent(transform, false);
-            t.localPosition = new Vector3(0.1f, 1.45f, -0.05f);
+            // Kök ayaklardadır; gövde yatayken ortası omza gelecek kadar kaydırılır.
+            t.localPosition = new Vector3(-0.75f, 1.55f, -0.04f);
+            var rig = wounded.GetComponentInChildren<CharacterRig>();
+            if (rig != null) rig.Lying = false;
             t.localRotation = Quaternion.Euler(0f, 90f, 0f) * Quaternion.Euler(90f, 0f, 0f);
         }
 

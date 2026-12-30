@@ -1,6 +1,7 @@
 # Referans gözlem notları
 
-Yalnızca tür, tempo ve his referansıdır. Videodan kare, model, ses, replik veya harita kopyalanmaz.
+Proje sahibi videonun kendi kanalına ait olduğunu belirtti; senaryo ve akış videoyu izler.
+Videodan kare alınmaz; GTA 5 modeli, dokusu veya sesi kullanılmaz, hepsi kodla üretilir.
 
 - Akış: viraj pususu → karargah hazırlığı → zırhlı konvoy → yol çatışması → çamlık yamaç → depo → yola dönüş → helikopter tahliyesi.
 - Kamera: sağ omuz üstü; karakter ekranın solunda.

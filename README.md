@@ -1,16 +1,20 @@
 # Sisli Viraj Operasyonu
 
-Tek görevlik taktik aksiyon oyunu (Android, Unity URP). Jandarma temalı özgün bir çalışmadır.
+Tek görevlik taktik aksiyon oyunu (Android, Unity URP). Senaryo, proje sahibinin kendi mod videosunu izler;
+GTA 5 modeli, dokusu veya sesi içermez.
 
 ## Durum
 
-**Aşama 2 / oyuncu ve silahlar.** Görevin tamamı henüz oynanamaz: harita, yapay zekâ, araçlar ve
-dokunmatik HUD yok. Play'e basınca sabit hedefli bir atış alanında komutanla yürüyüp ateş edebilmeniz beklenir.
+**Aşama 3 / yapay zekâ.** Görevin tamamı henüz oynanamaz: harita, araçlar ve dokunmatik HUD yok.
+Play'e basınca bir deneme alanında 10 kişilik timle pusuculara karşı çatışma açılması beklenir.
+Eksik adımlar (araca binme, helikopter vb.) sol üstteki "Test" düğmesiyle geçilir.
 
 Kod henüz Unity Editor'da açılıp denenmedi.
 
 Editor kontrolleri: WASD hareket, fare bakış (imleç için tıklayın, bırakmak için sol Alt), sol tık ateş,
 sağ tık nişan, Shift koşu, C çömelme, R şarjör, Q silah değiştir, B atış modu, V red-dot görünümü, E etkileşim.
+Tim: 0-3 grup seç (hepsi/Yeşil/Sarı/Destek), F takip et, G siperden ateş, H hedefe hücum,
+J noktaya ilerle, K araca bin/in, L çevre güvenliği.
 Telefonda kontroller HUD aşamasıyla gelecek.
 
 Sahneyi Aşama 1'de oluşturduysanız **JOAK > Tek Tıkla Kurulum**'u yeniden çalıştırıp "Yeniden oluştur" deyin.
@@ -41,7 +45,6 @@ Sahneyi Aşama 1'de oluşturduysanız **JOAK > Tek Tıkla Kurulum**'u yeniden ç
 
 ## Sıradaki modüller
 
-- Aşama 3: `AI/`
 - Aşama 4: `World/` (harita ve araç geometrisi; karakter ve silah geometrisi Aşama 2'de yazıldı)
 - Aşama 5: `Vehicles/`
 - Aşama 6: `UI/` (HUD, radar, pusula, HUD editörü, bitiş ekranı)

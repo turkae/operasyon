@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Joak.AI;
 using Joak.Core;
 using Joak.Player;
 using Joak.Weapons;
@@ -433,6 +434,7 @@ namespace Joak.EditorTools
             systems.AddComponent<PoolManager>();
             systems.AddComponent<RadioDialogueSystem>();
             systems.AddComponent<Ballistics>();
+            systems.AddComponent<SquadCommanderAI>();
             cameraObject.AddComponent<TPSCameraController>();
             var atmosphere = systems.AddComponent<AtmosphereController>();
             atmosphere.sun = sun;

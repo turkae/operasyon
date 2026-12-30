@@ -98,6 +98,8 @@ namespace Joak.Core
         public MissionPhase Phase { get; private set; } = MissionPhase.None;
         public string Objective { get; private set; } = string.Empty;
         public int SquadStrength => SquadSize - squadCasualties;
+        public MissionSignal AwaitedSignal =>
+            running && stepIndex >= 0 && stepIndex < steps.Count ? steps[stepIndex].signal : MissionSignal.None;
         public bool CanSkipCinematic => running && Phase == MissionPhase.AmbushIntro;
 
         private void Awake()

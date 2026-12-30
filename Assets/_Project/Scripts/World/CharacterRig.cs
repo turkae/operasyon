@@ -23,6 +23,10 @@ namespace Joak.World
         public float AimPitch { get; set; }
         public float ReloadProgress { get; set; }
         public bool Dead { get; set; }
+        /// <summary>Yaralı veya ölü taklidi; false yapılınca karakter doğrulur.</summary>
+        public bool Lying { get; set; }
+        public bool HandsUp { get; set; }
+        public bool Salute { get; set; }
         public WeaponRig Weapon { get; private set; }
 
         private float phase;
@@ -30,6 +34,7 @@ namespace Joak.World
         private float aimBlend;
         private float fallBlend;
         private float recoil;
+        private bool hiddenForHands;
 
         public void SetWeapon(WeaponRig weapon)
         {
@@ -38,6 +43,7 @@ namespace Joak.World
             if (Weapon == null) return;
             Weapon.transform.SetParent(weaponMount != null ? weaponMount : transform, false);
             Weapon.gameObject.SetActive(true);
+            hiddenForHands = false;
         }
 
         public void Kick() => recoil = 1f;
@@ -56,15 +62,16 @@ namespace Joak.World
 
             if (hips == null) return;
 
-            if (Dead)
+            float fallTarget = Dead || Lying ? 1f : 0f;
+            if (fallBlend != fallTarget)
             {
-                if (fallBlend >= 1f) return;
-                fallBlend = Mathf.MoveTowards(fallBlend, 1f, delta / 0.6f);
+                fallBlend = Mathf.MoveTowards(fallBlend, fallTarget, delta / 0.6f);
                 float eased = fallBlend * fallBlend;
                 body.localRotation = Quaternion.Euler(-90f * eased, 0f, 0f);
                 body.localPosition = new Vector3(0f, 0.16f * eased, 0f);
-                return;
             }
+
+            if (fallTarget > 0f && fallBlend >= 1f) return;
 
             crouchBlend = Mathf.MoveTowards(crouchBlend, Crouched ? 1f : 0f, delta * 5f);
             aimBlend = Mathf.MoveTowards(aimBlend, Aiming ? 1f : 0f, delta * 7f);
@@ -89,8 +96,20 @@ namespace Joak.World
             Leg(thighL, shinL, footL, -0.11f, phase, stride, lift, 0.2f * crouchBlend);
             Leg(thighR, shinR, footR, 0.11f, phase + Mathf.PI, stride, lift, -0.2f * crouchBlend);
 
-            if (Weapon != null) HoldWeapon(running);
+            // Yalnızca teslim için gizlenen silah geri açılır; alınan veya düşen silah gizli kalır.
+            if (Weapon != null && HandsUp != hiddenForHands)
+            {
+                hiddenForHands = HandsUp;
+                Weapon.gameObject.SetActive(!HandsUp);
+            }
+
+            if (HandsUp) RaiseHands();
+            else if (Weapon != null && Weapon.gameObject.activeSelf) HoldWeapon(running);
             else SwingArms(moving);
+
+            if (Salute && !HandsUp)
+                SolveTwoBone(upperArmR, forearmR, handR, head.TransformPoint(new Vector3(0.11f, 0.13f, 0.09f)),
+                    transform.TransformDirection(new Vector3(1f, -0.2f, 0f)));
         }
 
         private void Leg(Transform thigh, Transform shin, Transform foot, float side, float legPhase,
@@ -130,6 +149,14 @@ namespace Joak.World
                 transform.TransformDirection(new Vector3(1f, -0.8f, -0.4f)));
             SolveTwoBone(upperArmL, forearmL, handL, support,
                 transform.TransformDirection(new Vector3(-1f, -1f, -0.1f)));
+        }
+
+        private void RaiseHands()
+        {
+            SolveTwoBone(upperArmR, forearmR, handR, chest.TransformPoint(new Vector3(0.36f, 0.42f, 0.04f)),
+                transform.TransformDirection(new Vector3(1f, -1f, 0f)));
+            SolveTwoBone(upperArmL, forearmL, handL, chest.TransformPoint(new Vector3(-0.36f, 0.42f, 0.04f)),
+                transform.TransformDirection(new Vector3(-1f, -1f, 0f)));
         }
 
         private void SwingArms(float moving)

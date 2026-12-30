@@ -30,6 +30,8 @@ namespace Joak.Core
         private GUIStyle subtitleStyle;
 
         public bool IsBusy => state != State.Idle || queue.Count > 0;
+        /// <summary>HUD kendi altyazısını çiziyorsa true yapar.</summary>
+        public bool ExternalSubtitles { get; set; }
         public DialogueLine CurrentLine => state == State.Speaking ? current : null;
 
         private void Awake()
@@ -161,7 +163,7 @@ namespace Joak.Core
         /// <summary>HUD altyazı bileşeni abone değilken kullanılan yedek altyazı.</summary>
         private void OnGUI()
         {
-            if (LineStarted != null || state != State.Speaking || current == null) return;
+            if (ExternalSubtitles || state != State.Speaking || current == null) return;
 
             if (subtitleStyle == null)
             {
