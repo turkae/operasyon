@@ -9,7 +9,7 @@ namespace Joak.UI
     /// <summary>Sağ üstteki yuvarlak radar: tim yeşil, düşman kırmızı, araçlar simge.</summary>
     public sealed class TacticalRadarUI : MonoBehaviour
     {
-        private const float Radius = 118f;
+        private const float Radius = 105f;
         private const float Range = 80f;
 
         private RectTransform face;
@@ -18,9 +18,9 @@ namespace Joak.UI
 
         public void Build(RectTransform parent)
         {
-            face = UIKit.Node("Radar", parent, Vector2.one, new Vector2(-24f, -124f), new Vector2(Radius * 2f, Radius * 2f));
+            face = UIKit.Node("Radar", parent, Vector2.one, new Vector2(-24f, -16f), new Vector2(Radius * 2f, Radius * 2f));
             face.pivot = new Vector2(0.5f, 0.5f);
-            face.anchoredPosition = new Vector2(-24f - Radius, -124f - Radius);
+            face.anchoredPosition = new Vector2(-24f - Radius, -16f - Radius);
             UIKit.Image(face, Icon.Disc, UIKit.Glass);
             UIKit.Image(UIKit.Stretch("Outer", face), Icon.Ring, UIKit.Line);
             var faint = new Color(1f, 1f, 1f, 0.22f);

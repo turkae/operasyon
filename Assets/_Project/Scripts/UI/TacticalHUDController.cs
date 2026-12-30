@@ -77,8 +77,8 @@ namespace Joak.UI
             RectTransform full = UIKit.Stretch("Overlay", canvas.transform);
             vignette = UIKit.Fill(UIKit.Stretch("Damage", full), Color.clear);
             safe = UIKit.Stretch("SafeArea", canvas.transform);
+            foot = UIKit.Stretch("Foot", safe); // tam ekran bakış alanı en altta
             common = UIKit.Stretch("Common", safe);
-            foot = UIKit.Stretch("Foot", safe);
             drive = UIKit.Stretch("Drive", safe);
 
             customizer = gameObject.AddComponent<HUDCustomizer>();
@@ -110,7 +110,7 @@ namespace Joak.UI
             joystick = zone.gameObject.AddComponent<DynamicJoystick>();
             joystick.Build(zone);
 
-            RectTransform cluster = UIKit.Node("Cluster", foot, Vector2.right, new Vector2(-30f, 120f), new Vector2(560f, 540f));
+            RectTransform cluster = UIKit.Node("Cluster", foot, Vector2.right, new Vector2(-30f, 40f), new Vector2(560f, 540f));
             Vector2 corner = Vector2.right;
             HudButton fire = UIKit.RoundButton(cluster, Icon.Fire, corner, new Vector2(-130f, 70f), 200f,
                 () => input?.SetFire(true), () => input?.SetFire(false));
@@ -142,7 +142,7 @@ namespace Joak.UI
 
         private void BuildCommon()
         {
-            RectTransform card = UIKit.GlassPanel(common, new Vector2(0f, 1f), new Vector2(24f, -16f), new Vector2(520f, 124f));
+            RectTransform card = UIKit.GlassPanel(common, new Vector2(0f, 1f), new Vector2(24f, -16f), new Vector2(440f, 124f));
             RectTransform list = UIKit.Node("Roster", common, new Vector2(0f, 1f), new Vector2(24f, -150f), new Vector2(330f, 216f));
             roster = gameObject.AddComponent<SquadRosterUI>();
             roster.Build(card, list);
@@ -152,7 +152,7 @@ namespace Joak.UI
             compass = gameObject.AddComponent<CompassBarUI>();
             compass.Build(common);
 
-            RectTransform top = UIKit.Node("Top", common, Vector2.one, new Vector2(-30f, -20f), new Vector2(90f, 90f));
+            RectTransform top = UIKit.Node("Top", common, Vector2.one, new Vector2(-250f, -20f), new Vector2(90f, 90f));
             UIKit.RoundButton(top, Icon.Pause, Vector2.one, Vector2.zero, 88f, () => GameManager.Instance.Pause());
             radar = gameObject.AddComponent<TacticalRadarUI>();
             radar.Build(common);
@@ -284,7 +284,9 @@ namespace Joak.UI
             string action = interaction != null ? interaction.Prompt : string.Empty;
             context.SetIcon(string.IsNullOrEmpty(action) ? Icon.Reload : Icon.Hand);
             context.SetAccent(string.IsNullOrEmpty(action) ? UIKit.Line : UIKit.Good);
-            prompt.text = radio ? "Telsiz düğmesine basın" : action;
+            prompt.text = radio ? "Telsiz düğmesine basın"
+                : director.IsWaitingFor(MissionSignal.SquadOrderedToBoard) ? "Sol üst: 1 Komutan  ▶  Araca Bin / İn"
+                : action;
         }
 
         private void UpdateSubtitle()

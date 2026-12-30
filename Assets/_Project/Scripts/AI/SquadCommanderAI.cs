@@ -18,6 +18,7 @@ namespace Joak.AI
         private readonly List<JOAKOperatorAI> members = new List<JOAKOperatorAI>();
         private readonly List<ISquadTransport> transports = new List<ISquadTransport>();
         private bool dismounting;
+        private SquadGroup? pendingDismount;
         private bool subscribed;
 
         public IReadOnlyList<JOAKOperatorAI> Members => members;
@@ -158,10 +159,16 @@ namespace Joak.AI
         {
             foreach (ISquadTransport vehicle in transports)
             {
-                if (!vehicle.IsStopped) return;
+                if (!vehicle.IsStopped)
+                {
+                    pendingDismount = group;
+                    return;
+                }
+
                 vehicle.SetDoorsOpen(true);
             }
 
+            pendingDismount = null;
             dismounting = true;
             foreach (JOAKOperatorAI member in members)
                 if (member != null && Includes(group, member)) member.Dismount();
@@ -200,6 +207,7 @@ namespace Joak.AI
 
         private void Update()
         {
+            if (pendingDismount.HasValue) Dismount(pendingDismount.Value);
             if (dismounting)
             {
                 dismounting = false;

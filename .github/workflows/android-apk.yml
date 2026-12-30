@@ -1,0 +1,42 @@
+# APK derlemesi. Actions sekmesinden elle çalıştırılır.
+# Gereken repo sırları: UNITY_LICENSE (.ulf dosyasının içeriği), UNITY_EMAIL, UNITY_PASSWORD
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disk alanı aç
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Packages/**', 'Assets/**') }}
+          restore-keys: Library-Android-
+
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.32f1
+          targetPlatform: Android
+          buildMethod: CiBuild.BuildAndroid
+          customParameters: -customBuildPath Build/SisliViraj.apk
+          allowDirtyBuild: true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SisliViraj-APK
+          path: '**/SisliViraj.apk'
+          if-no-files-found: error

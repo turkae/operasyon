@@ -418,6 +418,8 @@ namespace Joak.EditorTools
             camera.nearClipPlane = 0.15f;
             camera.farClipPlane = 1400f;
             camera.allowHDR = true;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.66f, 0.74f, 0.82f);
             camera.transform.SetPositionAndRotation(new Vector3(0f, 3.5f, -14f), Quaternion.Euler(8f, 0f, 0f));
             cameraObject.AddComponent<AudioListener>();
             UniversalAdditionalCameraData cameraData = camera.GetUniversalAdditionalCameraData();

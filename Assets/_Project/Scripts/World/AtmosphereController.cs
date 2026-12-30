@@ -80,6 +80,11 @@ namespace Joak.World
             Shader.SetGlobalColor(FogSunColorId, fogSunColor.linear);
             Shader.SetGlobalVector(FogParamsId, new Vector4(density, heightFalloff, baseHeight, startDistance));
 
+            // Boş sahnede gökyüzü malzemesi yok; ortam ışığı ve arka plan buradan verilir.
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.69f, 0.78f);
+            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.52f, 0.52f);
+            RenderSettings.ambientGroundColor = new Color(0.3f, 0.27f, 0.22f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = fogColor;

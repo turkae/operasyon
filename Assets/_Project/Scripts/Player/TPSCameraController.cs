@@ -202,7 +202,11 @@ namespace Joak.Player
             Quaternion rotation = Quaternion.Euler(10f, Yaw, 0f);
             Vector3 pivot = target.position + Vector3.up * 2.4f;
             float distance = Mathf.Lerp(8.5f, 10.5f, vehicleSpeed / 200f);
+            // Arkadan gelen konvoy araçları kamerayı içeri itmesin.
+            int mask = obstacleMask;
+            obstacleMask &= ~LayerMask.GetMask("Vehicle");
             Vector3 position = Resolve(pivot, pivot - rotation * Vector3.forward * distance);
+            obstacleMask = mask;
 
             transform.SetPositionAndRotation(position, rotation);
             float fov = Mathf.Lerp(62f, 80f, vehicleSpeed / 210f);

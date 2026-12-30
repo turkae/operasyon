@@ -175,6 +175,11 @@ namespace Joak.Vehicles
             if (!VehicleInput.Gas && !VehicleInput.Brake) acceleration -= speed * 0.12f;
 
             speed = Mathf.Clamp(speed + acceleration * delta, -8f, TopSpeed);
+            if (director != null && director.IsWaitingFor(MissionSignal.ConvoyArrived))
+            {
+                float limit = Mathf.Max(8f, Mathf.Sqrt(2f * 12f * Mathf.Max(0f, 2268f - transform.position.z)));
+                speed = Mathf.Min(speed, limit);
+            }
             if ((arrived || VehicleInput.Handbrake) && Mathf.Abs(speed) < 1f) speed = 0f;
 
             float turnRate = Mathf.Lerp(60f, 17f, Mathf.Abs(speed) / TopSpeed);
