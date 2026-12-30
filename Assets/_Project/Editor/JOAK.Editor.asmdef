@@ -1,0 +1,11 @@
+{
+    "name": "JOAK.Editor",
+    "rootNamespace": "Joak.EditorTools",
+    "references": [
+        "JOAK.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [ "Editor" ],
+    "autoReferenced": true
+}
